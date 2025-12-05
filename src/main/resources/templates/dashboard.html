@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environment Status Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <header class="py-4 border-bottom mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0">Environment Status Dashboard</h1>
+                <div class="text-muted">
+                    <small>Last updated: <span th:text="${updatedAt}">2 minutes ago</span></small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Grid Header -->
+            <div class="grid-header">
+                <div class="grid-row header-row">
+                    <div class="grid-cell header-cell service-name-cell">Service</div>
+                    <div class="grid-cell header-cell">Development</div>
+                    <div class="grid-cell header-cell">Staging</div>
+                    <div class="grid-cell header-cell">Production</div>
+                </div>
+            </div>
+
+            <!-- Service Rows -->
+            <div class="grid-body">
+                <div class="grid-row" th:each="service : ${services}">
+                    <!-- Service Name Column -->
+                    <div class="grid-cell service-name-cell">
+                        <div class="service-name" th:text="${service.service.name}">Service Name</div>
+                        <div class="service-description text-muted small"
+                             th:text="${service.service.description}">Service description</div>
+                    </div>
+
+                    <!-- Development Environment -->
+                    <div class="grid-cell status-cell"
+                         th:classappend="${service.development.deployment != null} ?
+                         'status-' + ${service.development.deployment.health.value} : ''">
+                        <div th:if="${service.development.deployment != null}">
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="health-indicator"
+                                      th:classappend="'health-' + ${service.development.deployment.health.value}">●</span>
+                                <span class="version fw-bold"
+                                      th:text="${service.development.deployment.version}">v2.4.1</span>
+                            </div>
+                            <div class="timestamp text-muted small"
+                                 th:text="${service.development.relativeTime}">2 hours ago</div>
+                            <div class="deployer text-muted small">
+                                deployed by: <span th:text="${service.development.deployment.deployedBy}">user</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Staging Environment -->
+                    <div class="grid-cell status-cell"
+                         th:classappend="${service.staging.deployment != null} ?
+                         'status-' + ${service.staging.deployment.health.value} : ''">
+                        <div th:if="${service.staging.deployment != null}">
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="health-indicator"
+                                      th:classappend="'health-' + ${service.staging.deployment.health.value}">●</span>
+                                <span class="version fw-bold"
+                                      th:text="${service.staging.deployment.version}">v2.4.1</span>
+                            </div>
+                            <div class="timestamp text-muted small"
+                                 th:text="${service.staging.relativeTime}">2 hours ago</div>
+                            <div class="deployer text-muted small">
+                                deployed by: <span th:text="${service.staging.deployment.deployedBy}">user</span>
+                            </div>
+                            <div th:if="${service.staging.hasDrift}" class="drift-badge mt-2">
+                                ⚠ Version drift detected
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Production Environment -->
+                    <div class="grid-cell status-cell"
+                         th:classappend="${service.production.deployment != null} ?
+                         'status-' + ${service.production.deployment.health.value} : ''">
+                        <div th:if="${service.production.deployment != null}">
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="health-indicator"
+                                      th:classappend="'health-' + ${service.production.deployment.health.value}">●</span>
+                                <span class="version fw-bold"
+                                      th:text="${service.production.deployment.version}">v2.4.1</span>
+                            </div>
+                            <div class="timestamp text-muted small"
+                                 th:text="${service.production.relativeTime}">2 hours ago</div>
+                            <div class="deployer text-muted small">
+                                deployed by: <span th:text="${service.production.deployment.deployedBy}">user</span>
+                            </div>
+                            <div th:if="${service.production.hasDrift}" class="drift-badge mt-2">
+                                ⚠ Version drift detected
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
