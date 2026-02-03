@@ -5,24 +5,20 @@ import java.util.regex.Pattern;
 
 /**
  * Utility for parsing and comparing semantic versions
+ * Modernized with Java 21 features
  */
-public class VersionParser {
+public final class VersionParser {
 
     private static final Pattern SEMVER_PATTERN = Pattern.compile("v?(\\d+)\\.(\\d+)\\.(\\d+)");
 
-    /**
-     * Represents a parsed semantic version
-     */
-    public static class Version {
-        public final int major;
-        public final int minor;
-        public final int patch;
+    private VersionParser() {
+        // Utility class
+    }
 
-        public Version(int major, int minor, int patch) {
-            this.major = major;
-            this.minor = minor;
-            this.patch = patch;
-        }
+    /**
+     * Represents a parsed semantic version using Java 21 record
+     */
+    public record Version(int major, int minor, int patch) {
     }
 
     /**
@@ -58,8 +54,8 @@ public class VersionParser {
         }
 
         // Calculate difference in minor versions
-        int v1Value = v1.major * 100 + v1.minor;
-        int v2Value = v2.major * 100 + v2.minor;
+        int v1Value = v1.major() * 100 + v1.minor();
+        int v2Value = v2.major() * 100 + v2.minor();
 
         return v1Value - v2Value;
     }

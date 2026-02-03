@@ -2,25 +2,23 @@ package com.example.dashboard.util;
 
 /**
  * Utility for calculating version drift warnings
+ * Modernized with Java 21 record
  */
-public class DriftCalculator {
+public final class DriftCalculator {
+
+    private DriftCalculator() {
+        // Utility class
+    }
 
     /**
-     * Result of drift calculation
+     * Result of drift calculation using Java 21 record
      */
-    public static class DriftResult {
-        public final boolean stagingWarning;
-        public final boolean prodWarning;
-        public final Integer stagingDrift;
-        public final Integer prodDrift;
-
-        public DriftResult(boolean stagingWarning, boolean prodWarning,
-                         Integer stagingDrift, Integer prodDrift) {
-            this.stagingWarning = stagingWarning;
-            this.prodWarning = prodWarning;
-            this.stagingDrift = stagingDrift;
-            this.prodDrift = prodDrift;
-        }
+    public record DriftResult(
+        boolean stagingWarning,
+        boolean prodWarning,
+        Integer stagingDrift,
+        Integer prodDrift
+    ) {
     }
 
     /**

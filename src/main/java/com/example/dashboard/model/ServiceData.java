@@ -5,16 +5,13 @@ import java.util.Map;
 
 /**
  * Represents a service and its deployments across environments
+ * Uses traditional class due to mutable deployments map
  */
 public class ServiceData {
-    private String id;
-    private String name;
-    private String description;
-    private Map<String, DeploymentData> deployments;
-
-    public ServiceData() {
-        this.deployments = new HashMap<>();
-    }
+    private final String id;
+    private final String name;
+    private final String description;
+    private final Map<String, DeploymentData> deployments;
 
     public ServiceData(String id, String name, String description) {
         this.id = id;
@@ -23,47 +20,31 @@ public class ServiceData {
         this.deployments = new HashMap<>();
     }
 
-    public String getId() {
+    public String id() {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getName() {
+    public String name() {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
+    public String description() {
         return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public Map<String, DeploymentData> getDeployments() {
         return deployments;
     }
 
-    public void setDeployments(Map<String, DeploymentData> deployments) {
-        this.deployments = deployments;
-    }
-
-    public DeploymentData getDevelopment() {
+    public DeploymentData development() {
         return deployments.get("development");
     }
 
-    public DeploymentData getStaging() {
+    public DeploymentData staging() {
         return deployments.get("staging");
     }
 
-    public DeploymentData getProduction() {
+    public DeploymentData production() {
         return deployments.get("production");
     }
 }

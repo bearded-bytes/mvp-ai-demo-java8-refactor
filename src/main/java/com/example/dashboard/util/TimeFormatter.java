@@ -1,41 +1,55 @@
 package com.example.dashboard.util;
 
-import java.util.Date;
+import java.time.Duration;
+import java.time.Instant;
 
 /**
  * Utility for formatting timestamps as relative time strings
+ * Modernized with Java 21 and java.time API
  */
-public class TimeFormatter {
+public final class TimeFormatter {
+
+    private TimeFormatter() {
+        // Utility class
+    }
 
     /**
-     * Format a date as relative time (e.g., "2 hours ago")
+     * Format an instant as relative time (e.g., "2 hours ago")
+     * Uses modern java.time API and pattern matching
      */
-    public static String formatRelativeTime(Date date) {
-        if (date == null) {
+    public static String formatRelativeTime(Instant instant) {
+        if (instant == null) {
             return "Unknown";
         }
 
-        long now = System.currentTimeMillis();
-        long then = date.getTime();
-        long diffMillis = now - then;
+        Duration duration = Duration.between(instant, Instant.now());
 
-        if (diffMillis < 0) {
+        if (duration.isNegative() || duration.isZero()) {
             return "Just now";
         }
 
-        long seconds = diffMillis / 1000;
-        long minutes = seconds / 60;
-        long hours = minutes / 60;
-        long days = hours / 24;
+        long seconds = duration.getSeconds();
+        long minutes = duration.toMinutes();
+        long hours = duration.toHours();
+        long days = duration.toDays();
 
-        if (seconds < 60) {
-            return "Just now";
-        } else if (minutes < 60) {
-            return minutes + (minutes == 1 ? " minute ago" : " minutes ago");
-        } else if (hours < 24) {
-            return hours + (hours == 1 ? " hour ago" : " hours ago");
-        } else {
-            return days + (days == 1 ? " day ago" : " days ago");
-        }
+        return switch ((int) Math.min(4, getDurationCategory(seconds, minutes, hours))) {
+            case 0 -> "Just now";
+            case 1 -> formatUnit(minutes, "minute");
+            case 2 -> formatUnit(hours, "hour");
+            case 3 -> formatUnit(days, "day");
+            default -> "Unknown";
+        };
+    }
+
+    private static int getDurationCategory(long seconds, long minutes, long hours) {
+        if (seconds < 60) return 0;
+        if (minutes < 60) return 1;
+        if (hours < 24) return 2;
+        return 3;
+    }
+
+    private static String formatUnit(long value, String unit) {
+        return value + (value == 1 ? " " + unit + " ago" : " " + unit + "s ago");
     }
 }
